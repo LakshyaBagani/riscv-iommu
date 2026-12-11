@@ -4036,6 +4036,18 @@ main(void) {
 
     read_memory_test(DC_addr, 64, (char *)&DC);
 
+    // A base-format device context is 32 bytes, so the MSI fields of the DC
+    // that locate_device_context() returns must read as 0, whatever the
+    // caller's buffer held before (#810).
+    {
+        device_context_t bDC;
+        uint32_t bcause;
+        iodir(&iommu, INVAL_DDT, 1, 0x000000, 0);
+        memset(&bDC, 0xFF, sizeof(bDC));
+        fail_if( ( locate_device_context(&iommu, &bDC, 0x000000, 0, 0, &bcause) != 0 ) );
+        fail_if( ( bDC.msiptp.raw != 0 || bDC.msi_addr_mask.raw != 0 || bDC.msi_addr_pattern.raw != 0 ) );
+    }
+
     // Add process context
     memset(&PC, 0, 16);
     PC.fsc.iosatp.MODE = IOSATP_Sv32;

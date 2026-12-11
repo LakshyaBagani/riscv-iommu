@@ -160,6 +160,9 @@ step_8:
     //    (cause = 268). This fault is detected if the IOMMU supports the RAS capability
     //    (`capabilities.RAS == 1`).
     DC_SIZE = ( iommu->reg_file.capabilities.msi_flat == 1 ) ? EXT_FORMAT_DC_SIZE : BASE_FORMAT_DC_SIZE;
+    // A base format DC is only 32 bytes; clear the rest so the MSI fields
+    // do not hold stale values from the caller's buffer.
+    memset(DC, 0, sizeof(*DC));
     status = ((a + (DDI[0] * DC_SIZE)) & ~pa_mask) ?
              ACCESS_FAULT :
              read_memory((a + (DDI[0] * DC_SIZE)), DC_SIZE, (char *)DC,
