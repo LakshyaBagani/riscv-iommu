@@ -242,6 +242,21 @@ main(void) {
     fail_if( ( exp_msg_received == 0 ) );
     fail_if( ( check_faults(&iommu, 260, pr.PV, pr.PID, pr.PRIV, 0x431234, PAGE_REQ_MSG_CODE, PCIE_MESSAGE_REQUEST, 0) < 0 ) );
 
+    // Extended format: device_id[14] is the MSB of the 9-bit DDI[1]
+    send_translation_request(&iommu, 0x004000, 0, 0x99, 0, 0, 0, 0,
+                             UNTRANSLATED_REQUEST, 0, 1, READ, &req, &rsp);
+    fail_if( ( check_rsp_and_faults(&iommu, &req, &rsp, UNSUPPORTED_REQUEST, 260, 0) < 0 ) );
+    pr.RID = 0x4000;
+    pr.DSV = 0;
+    pr.DSEG = 0;
+    exp_msg.RID = 0x4000;
+    exp_msg.DSV = 0;
+    exp_msg.DSEG = 0;
+    exp_msg.PAYLOAD = (0x4000UL << 48UL) | (PRGR_INVALID_REQUEST << 44UL);
+    handle_page_request(&iommu, &pr);
+    fail_if( ( exp_msg_received == 0 ) );
+    fail_if( ( check_faults(&iommu, 260, pr.PV, pr.PID, pr.PRIV, 0x004000, PAGE_REQ_MSG_CODE, PCIE_MESSAGE_REQUEST, 0) < 0 ) );
+
     fail_if( ( enable_iommu(&iommu, DDT_2LVL) == 0 ) );
     fail_if( ( enable_iommu(&iommu, Off) < 0 ) );
     fail_if( ( enable_iommu(&iommu, DDT_2LVL) < 0 ) );
@@ -272,6 +287,21 @@ main(void) {
     handle_page_request(&iommu, &pr);
     fail_if( ( exp_msg_received == 0 ) );
     fail_if( ( check_faults(&iommu, 260, pr.PV, pr.PID, pr.PRIV, 0x431234, PAGE_REQ_MSG_CODE, PCIE_MESSAGE_REQUEST, 0) < 0 ) );
+
+    // Extended format: device_id[23] is the MSB of the 9-bit DDI[2]
+    send_translation_request(&iommu, 0x800000, 0, 0x99, 0, 0, 0, 0,
+                             UNTRANSLATED_REQUEST, 0, 1, READ, &req, &rsp);
+    fail_if( ( check_rsp_and_faults(&iommu, &req, &rsp, UNSUPPORTED_REQUEST, 260, 0) < 0 ) );
+    pr.RID = 0x0000;
+    pr.DSV = 1;
+    pr.DSEG = 0x80;
+    exp_msg.RID = 0x0000;
+    exp_msg.DSV = 1;
+    exp_msg.DSEG = 0x80;
+    exp_msg.PAYLOAD = (0x0000UL << 48UL) | (PRGR_INVALID_REQUEST << 44UL);
+    handle_page_request(&iommu, &pr);
+    fail_if( ( exp_msg_received == 0 ) );
+    fail_if( ( check_faults(&iommu, 260, pr.PV, pr.PID, pr.PRIV, 0x800000, PAGE_REQ_MSG_CODE, PCIE_MESSAGE_REQUEST, 0) < 0 ) );
 
     // Change to MSI flat mode
     iommu.reg_file.capabilities.msi_flat = 0;

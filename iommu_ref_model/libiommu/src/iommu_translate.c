@@ -10,7 +10,7 @@ iommu_translate_iova(
     iommu_t *iommu,
     hb_to_iommu_req_t *req, iommu_to_hb_rsp_t *rsp_msg) {
 
-    uint8_t DDI[3];
+    uint16_t DDI[3];
     device_context_t DC;
     process_context_t PC;
     iosatp_t iosatp;

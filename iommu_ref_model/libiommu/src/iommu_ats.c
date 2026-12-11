@@ -100,7 +100,7 @@ handle_page_request(
     device_context_t DC;
     page_rec_t prec;
     int endian;
-    uint8_t DDI[3];
+    uint16_t DDI[3];
     uint8_t L, R, W;
     uint16_t PRGI;
     uint32_t device_id, cause, status, response_code, PRPR;
